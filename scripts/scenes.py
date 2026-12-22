@@ -7,6 +7,7 @@ from art import (C, Card, bez, brush, curtain, kingfisher, leaf, n, paper_boat,
 
 
 def sky(card, w, h, horizon):
+    card.kind = "scene"
     card.define('<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#040817"/>'
                 '<stop offset=".55" stop-color="#0a1c48"/><stop offset="1" stop-color="#17498f"/></linearGradient>',
                 '<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123b7c"/>'
@@ -15,13 +16,15 @@ def sky(card, w, h, horizon):
     card.add('<g clip-path="url(#frame)"><rect width="%d" height="%d" fill="url(#sky)"/>' % (w, horizon + 1))
 
 
-def milky_way(card, rng, p, horizon, count):
+def milky_way(card, rng, p, horizon, count, day):
     """p: cubic centre line falling from the top of the sky to the horizon."""
     d = "%s %sC" % (n(p[0][0]), n(p[0][1])) + " ".join("%s %s" % (n(a), n(b)) for a, b in p[1:])
     # stacked strokes, not a blur filter: cheap to repaint while the leaves move
     for col, wide, layers, op in (("#2a5fd0", 230, 16, .055), ("#2fa3b8", 130, 11, .05), ("#a9d6ff", 62, 9, .045)):
         card.add('<g fill="none" stroke="%s" stroke-linecap="round" opacity="1">%s</g>' % (col, "".join(
             '<path d="M%s" stroke-width="%s" opacity="%s"/>' % (d, n(wide * (i + 1) / layers), op) for i in range(layers))))
+    if day:  # by day the band is a drift of thin cloud: no dust, no stars
+        return
     q = [(x + 9, y + 5) for x, y in p]
     for i in range(6):  # the dust lane that splits the band
         card.add('<path d="%s" fill="#071338" opacity=".055"/>' % brush(q, lambda t: (4 + 5 * i) * math.sin(math.pi * t) ** 1.5))
@@ -128,15 +131,18 @@ def grass(card, rng, x0, x1, y, h, colour, count):
     card.add('<path d="%s" fill="%s"/>' % (d, colour))
 
 
-def hero(handle, role):
+def hero(handle, role, day=False):
     w, h, hz = 840, 320, 214
     rng = random.Random(2027)
-    c = Card(w, h, "KayBi", "A willow leans over a river at night. The Milky Way falls into the water beside a small paper boat. %s, @%s." % (role, handle), False)
+    c = Card(w, h, "KayBi", "A willow leans over a river %s, with a kingfisher in its branches and a small paper boat on the water. %s, @%s." % (
+        "in daylight" if day else "under the Milky Way", role, handle), False)
     sway(c)
     sky(c, w, h, hz)
-    stars(c, rng, lambda: (rng.uniform(0, w), rng.uniform(0, hz - 20)), 150, C["sky"], (.5, 1.3))
+    if not day:
+        stars(c, rng, lambda: (rng.uniform(0, w), rng.uniform(0, hz - 20)), 150, C["sky"], (.5, 1.3))
     band = ((250, -60), (330, 60), (420, 110), (452, 236))
-    milky_way(c, rng, band, hz, 420)
+    milky_way(c, rng, band, hz, 420, day)
+    rng = random.Random(1130)  # same willow by day and by night
     hills(c, rng, w, hz - 2, 38, "#123a78", 74)
     hills(c, rng, w, hz, 20, "#0b2557", 46)
     c.add('<rect y="%d" width="%d" height="%d" fill="url(#water)"/>' % (hz, w, h - hz))
@@ -144,9 +150,9 @@ def hero(handle, role):
         k = 1 - i / 10
         c.add('<path d="M%d %dC%d 250 %d 290 %d 330H%dC%d 290 %d 250 %d %dZ" fill="#4a9af0" opacity=".06"/>' % (
             462 - 70 * k, hz, 462 - 60 * k, 470 - 90 * k, 480 - 140 * k, 480 + 140 * k, 470 + 90 * k, 462 + 60 * k, 462 + 70 * k, hz))
-    ripples(c, rng, lambda t: 455 + 22 * t, hz + 3, h - 4, lambda t: 34 + 90 * t, 120, C["sky"], keep=lambda x, y: x > 440 or y < 270)
-    ripples(c, rng, lambda t: 300, hz + 6, h - 6, lambda t: 420, 46, "#3f7fd6", 1.4, .5, lambda x, y: x > 420 or y < 262)
-    paper_boat(c, 456, 262, .82)
+    ripples(c, rng, lambda t: 455 + 22 * t, hz + 3, h - 4, lambda t: 34 + 90 * t, 120, C["sky"])
+    ripples(c, rng, lambda t: 300, hz + 6, h - 6, lambda t: 420, 46, "#3f7fd6", 1.4, .5)
+    paper_boat(c, 456, 262, .82, day)
     limbs = tree(c, rng, (704, 284))
     bank = lambda x: 288 - 20 * math.exp(-((x - 730) / 80) ** 2) + max(0, 610 - x) * .32
     pts = [(x, bank(x)) for x in range(520, 881, 30)]
@@ -160,33 +166,33 @@ def hero(handle, role):
     for i in range(9):
         x, y = rng.uniform(560, 820), rng.uniform(222, 282)
         c.add('<circle class="f" style="animation-delay:-%ss" cx="%s" cy="%s" r="1.6" fill="%s"/>' % (n(i * 1.1), n(x), n(y), C["young"]))
-    c.define('<linearGradient id="fade"><stop offset="0" stop-color="#040817" stop-opacity=".62"/><stop offset="1" stop-color="#040817" stop-opacity="0"/></linearGradient>')
+    c.define('<linearGradient id="fade"><stop offset="0" stop-color="#040818" stop-opacity=".62"/><stop offset="1" stop-color="#040818" stop-opacity="0"/></linearGradient>')
     c.add('<rect width="430" height="%d" fill="url(#fade)"/>' % h)
     wordmark(c, 42, 66, 88)
     c.text(43, 196, role, 20, "h", C["mist"])
-    c.text(43, 221, "@" + handle, 14, "t", C["sky"])
-    c.text(43, 288, "Dương Liễu Mộc", 17, "i", C["willow"])
-    c.text(43 + c.width("Dương Liễu Mộc", 17, "i") + 10, 288, "in the year of the sky river, 2027", 13.5, "t", "#a9c6ea")
+    c.text(43, 221, "@" + handle, 14, "t", "#7cc0ff")
     c.add("</g>")
     return c
 
 
-def shore(line, sub):
+def shore(line, sub, day=False):
     w, h, hz = 840, 270, 150
     rng = random.Random(1130)
-    c = Card(w, h, line, "%s %s A kingfisher rests on a willow branch above calm water while a paper boat drifts under the moon." % (line, sub), False)
+    c = Card(w, h, line, "%s %s A kingfisher rests on a willow branch above calm water while a paper boat drifts under the %s." % (line, sub, "sun" if day else "moon"), False)
     sway(c)
     sky(c, w, h, hz)
-    stars(c, rng, lambda: (rng.uniform(0, w), rng.uniform(0, hz - 16)), 230, C["sky"], (.5, 1.4))
-    c.define('<radialGradient id="halo"><stop offset="0" stop-color="#8cc8ff" stop-opacity=".55"/><stop offset="1" stop-color="#8cc8ff" stop-opacity="0"/></radialGradient>')
-    c.add('<circle cx="640" cy="104" r="150" fill="url(#halo)"/><circle cx="640" cy="104" r="46" fill="#dcecfd"/>'
-          '<path d="M620 84a11 9 0 1 0 14 12a9 8 0 1 0-14-12zM652 112a13 11 0 1 0 13 14a10 9 0 1 0-13-14zM650 76a6 5 0 1 0 7 6a5 4 0 1 0-7-6z" fill="#b4d3f3" opacity=".75"/>')
+    if not day:
+        stars(c, rng, lambda: (rng.uniform(0, w), rng.uniform(0, hz - 16)), 230, C["sky"], (.5, 1.4))
+    c.define('<radialGradient id="halo"><stop offset="0" stop-color="#8dc8ff" stop-opacity=".55"/><stop offset="1" stop-color="#8dc8ff" stop-opacity="0"/></radialGradient>')
+    c.add('<circle cx="640" cy="104" r="150" fill="url(#halo)"/><circle cx="640" cy="104" r="46" fill="#dcecfd"/>')
+    if not day:
+        c.add('<path d="M620 84a11 9 0 1 0 14 12a9 8 0 1 0-14-12zM652 112a13 11 0 1 0 13 14a10 9 0 1 0-13-14zM650 76a6 5 0 1 0 7 6a5 4 0 1 0-7-6z" fill="#b4d3f3" opacity=".75"/>')
     hills(c, rng, w, hz - 2, 34, "#123a78", 90)
     hills(c, rng, w, hz, 17, "#0b2557", 52)
     c.add('<rect y="%d" width="%d" height="%d" fill="url(#water)"/>' % (hz, w, h - hz))
     ripples(c, rng, lambda t: 640, hz + 3, h - 4, lambda t: 46 + 70 * t, 110, "#cfe6ff")
     ripples(c, rng, lambda t: 380, hz + 5, h - 5, lambda t: 420, 60, "#3f7fd6", 1.5, .5, lambda x, y: x > 500 or y < 184)
-    paper_boat(c, 560, 200, .95)
+    paper_boat(c, 560, 200, .95, day)
     limb = ((-20, 36), (70, 10), (180, 24), (304, 88))
     twig = ((90, 22), (170, -4), (270, 0), (372, 22))
     curtain(c, rng, ((-20, -8), (120, -14), (260, -14), (420, -10)), 24, lambda t: 128 - 84 * t, ["#174a6b", "#1d6a72"], 12)
@@ -198,7 +204,7 @@ def shore(line, sub):
     curtain(c, rng, twig, 7, lambda t: 52, [C["leaf"], C["willow"]], 12, t0=.4)
     kx, ky = bez(limb, .9)
     kingfisher(c, kx, ky + 1, .74, True)
-    c.text(40, 220, line, 25, "h", "#eaf4ff")
+    c.text(40, 220, line, 25, "h", "#e9f4ff")
     c.text(40, 244, sub, 13.5, "t", "#a9c6ea")
     c.add("</g>")
     return c

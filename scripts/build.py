@@ -30,29 +30,31 @@ def main():
     ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets"))
     o = ap.parse_args()
     d = json.load(open(o.data)) if o.data else data.fetch(USER, skip=(USER,))
-    out = {"hero": scenes.hero(USER, ROLE), "rings": cards.rings(d), "branches": cards.branches(),
-           "curtain": cards.curtain_card(d), "streams": cards.streams(d), "tags": cards.tags(),
-           "shore": scenes.shore("Bends with the wind. Ships anyway.", "See you downstream.")}
-    for k, label in SITES:
-        out["link-" + k] = cards.button(label)
-    for k, *a in GAMES:
-        out["project-" + k] = cards.project(*a)
     info = {r["name"]: r for r in d["repos"]}
+    both = {"rings": cards.rings(d), "branches": cards.branches(), "curtain": cards.curtain_card(d),
+            "streams": cards.streams(d), "tags": cards.tags()}
+    for k, *a in GAMES:
+        both["project-" + k] = cards.project(*a)
     for name, line, colour in REPOS:
         r = info[name]
-        lang = MAIN.get(name) or max(r["langs"], key=r["langs"].get)
-        foot = lang
+        foot = MAIN.get(name) or max(r["langs"], key=r["langs"].get)
         if r["commits"] > 1:
-            foot += ", " + ("%d commits" % r["commits"] if r["mine"] == r["commits"] else "%d of %d commits" % (r["mine"], r["commits"]))
-        out["project-" + name] = cards.project(name, line, foot, colour)
-    os.makedirs(o.out, exist_ok=True)
-    size = 0
-    for k, c in out.items():
-        s = c.svg()
-        size += len(s)
-        with open(os.path.join(o.out, k + ".svg"), "w", encoding="utf-8") as f:
+            foot += ", " + ("%d commits" % r["commits"] if r["mine"] == r["commits"]
+                            else "%d of %d commits" % (r["mine"], r["commits"]))
+        both["project-" + name] = cards.project(name, line, foot, colour)
+
+    files = {"link-%s.svg" % k: cards.button(label).svg() for k, label in SITES}
+    for mode, day in (("night", False), ("day", True)):  # GitHub's dark and light themes
+        files[mode + "/hero.svg"] = scenes.hero(USER, ROLE, day).svg(day)
+        files[mode + "/shore.svg"] = scenes.shore("Bends with the wind. Ships anyway.", "See you downstream.", day).svg(day)
+        for k, c in both.items():
+            files["%s/%s.svg" % (mode, k)] = c.svg(day)
+    for k, s in files.items():
+        p = os.path.join(o.out, k)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as f:
             f.write(s)
-    print("%d cards, %d KB" % (len(out), size // 1024))
+    print("%d files, %d KB" % (len(files), sum(map(len, files.values())) // 1024))
 
 
 if __name__ == "__main__":

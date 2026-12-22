@@ -2,6 +2,7 @@
 import math
 import os
 import random
+import re
 
 from ttf import Font
 
@@ -15,6 +16,32 @@ FONTS = {k: Font(os.path.join(HERE, "fonts", f), k) for k, f in {
 C = dict(night="#050b1c", deep="#08142e", card="#071026", line="#16294f", idle="#142a52",
          river="#1b4fa3", azure="#3f9bff", sky="#8cc8ff", mist="#d6e8fb", mute="#8ba6cd",
          teal="#1f8f96", leaf="#4fae72", willow="#a5e06a", young="#d3f59b", ember="#ff8f5c")
+# Cards are drawn once, in night colours. For readers on GitHub's light theme the
+# same drawing is recoloured to daylight. Upper-case hex values (the kingfisher,
+# the paper boat) are left alone; ink and fills have separate maps because the
+# same green has to be darker as lettering than as a leaf.
+DAY = {
+    "card": {"071026": "eaf3fb", "071027": "cfe1f1", "0a1736": "eaf3fb", "0a1737": "cfe1f1", "16294f": "b5cde6",
+             "a5e06a": "93d65f", "7cc0ff": "79bdf8", "7fdcc8": "6fd3bd", "ff8f5c": "ee7038",
+             "142a52": "c9dbec", "1d6a86": "93d0bd", "2f9d8a": "58b283", "74cf72": "2f9150", "d3f59b": "14602f",
+             "24508f": "a9c6e3", "1a3f7d": "3a6db0", "4a97e8": "9cc8f2",
+             "2b6fd6": "8cc3f5", "0d2a5e": "2f5f9a", "24599f": "5c8fc9", "4d8fb0": "5f9cc4",
+             "dbe9f0": "f7fbfe", "bfe0dc": "cfeadf", "a4dcae": "a3dba8",
+             "3f9bff": "2f7fe0", "8cc8ff": "7ab9f3", "8dc8ff": "1f6fd6", "4b6aa3": "8da6cb"},
+    "scene": {"040817": "86c2f4", "0a1c48": "bfe1fa", "17498f": "ecf7fd",
+              "123b7c": "c6e4f9", "0a2152": "9accf1", "050e28": "72b3e7",
+              "2a5fd0": "f3faff", "2fa3b8": "f3faff", "a9d6ff": "f3faff", "071338": "9ccbf3",
+              "123a78": "a9d0ef", "0b2557": "82b6e0", "4a9af0": "f3faff", "8cc8ff": "f3faff", "3f7fd6": "5a9fdb",
+              "cfe6ff": "fff4e2", "8dc8ff": "ffe6c4", "dcecfd": "ffd9ab",
+              "eaf4ff": "0f3a80", "b9dcff": "1a5bb8", "6fb4ff": "2f86e6",
+              "174a6b": "8fc4b4", "1b5a74": "82bda4", "1d6a72": "77b596",
+              "2b8a72": "4a9f68", "3a9c70": "58ab60", "4fae72": "69b757",
+              "a5e06a": "86cb45", "8fd468": "7cc447", "d3f59b": "b4e36c", "6cc36f": "5fb353",
+              "0c2250": "4b5f86", "0a1a3a": "4b5f86", "3f8fe0": "a9cbea", "4a97e8": "a9cbea",
+              "040b1f": "3f8a55", "11456a": "7cc46a", "040818": "ecf7fd"},
+    "ink": {"d6e8fb": "12305e", "8ba6cd": "4a6690", "a5e06a": "2f7d2e", "7cc0ff": "1b62c4", "7fdcc8": "0f766e",
+            "ffb48f": "b5440f", "e9f4ff": "12305e", "a9c6ea": "21447a"},
+}
 LEVELS = [C["idle"], "#1d6a86", "#2f9d8a", "#74cf72", "#d3f59b"]
 
 
@@ -28,8 +55,13 @@ class Card:
     def __init__(self, w, h, title, desc, frame=True):
         self.w, self.h, self.title, self.desc = w, h, title, desc
         self.glyphs, self.defs, self.css, self.body = {}, [], [], []
+        self.kind = "card"
         if frame:
-            self.add('<rect width="%d" height="%d" rx="14" fill="%s"/>' % (w, h, C["card"]))
+            self.panel(C["card"], "#071027", 14)
+
+    def panel(self, fill, edge, r):
+        self.add('<rect x=".5" y=".5" width="%d" height="%d" rx="%d" fill="%s" stroke="%s"/>' % (
+            self.w - 1, self.h - 1, r, fill, edge))
 
     def add(self, *s): self.body += s
     def define(self, *s): self.defs += s
@@ -52,7 +84,7 @@ class Card:
             if self.glyphs[gid]:
                 out.append('<use href="#%s" x="%d"/>' % (gid, round(gx)))
         self.add('<g transform="translate(%s %s) scale(%.4f -%.4f)" fill="%s"%s>%s</g>' % (
-            n(x), n(y), k, k, fill or C["mist"], (" " + extra) if extra else "", "".join(out)))
+            n(x), n(y), k, k, "~" + (fill or C["mist"])[1:], (" " + extra) if extra else "", "".join(out)))
         return w * k
 
     def heading(self, x, y, s, note=None):
@@ -60,13 +92,18 @@ class Card:
         if note:
             self.text(x, y + 24, note, 13.5, "t", C["mute"])
 
-    def svg(self):
+    def paint(self, s, day):
+        fills, ink = (DAY[self.kind], DAY["ink"]) if day else ({}, {})
+        s = re.sub("#([0-9a-f]{6})", lambda m: "#" + fills.get(m[1], m[1]), s)
+        return re.sub("~([0-9a-f]{6})", lambda m: "#" + ink.get(m[1], m[1]), s)
+
+    def svg(self, day=False):
         g = "".join('<path id="%s" d="%s"/>' % kv for kv in sorted(self.glyphs.items()) if kv[1])
         css = "".join(self.css) + "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
         return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" role="img">'
                 "<title>%s</title><desc>%s</desc><style>%s</style><defs>%s%s</defs>%s</svg>\n" % (
                     self.w, self.h, self.w, self.h, esc(self.title), esc(self.desc), css, g,
-                    "".join(self.defs), "".join(self.body)))
+                    self.paint("".join(self.defs), day), self.paint("".join(self.body), day)))
 
 
 def esc(s): return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
@@ -200,7 +237,7 @@ def kingfisher(card, x, y, s, flip=False):
     card.add('<g transform="translate(%s %s) scale(%s %s)">' % (n(x), n(y), round(f, 3), round(s, 3)),
              # tail, body, breast
              '<path d="M10-16C17-9 20 0 21 13L13 14C10 4 5-5 1-10Z" fill="#17539e"/>'
-             '<path d="M-14-46C-24-38-23-14-6-3C6 3 17-6 17-20C17-36 6-50-6-52Z" fill="%s"/>' % C["ember"],
+             '<path d="M-14-46C-24-38-23-14-6-3C6 3 17-6 17-20C17-36 6-50-6-52Z" fill="%s"/>' % C["ember"].upper(),
              '<path d="M-15-44C-22-33-20-17-10-7C-16-18-15-32-8-42Z" fill="#ffb182"/>'
              # wing and back
              '<path d="M0-54C16-49 25-32 20-9C18-4 14-2 11-3C2-12-5-26-4-41Z" fill="#1f78d8"/>'
@@ -209,22 +246,25 @@ def kingfisher(card, x, y, s, flip=False):
              # head
              '<path d="M-28-55C-28-68-17-76-5-75C8-74 15-64 13-53C11-44 2-40-8-41C-19-42-28-46-28-55Z" fill="#1f78d8"/>'
              '<path d="M-28-56C-27-68-17-76-5-75C6-74 13-67 13-57C5-64-14-66-28-56Z" fill="#59b8ff"/>'
-             '<path d="M-27-54C-19-60-10-60-3-56C-8-49-19-46-26-50Z" fill="%s"/>' % C["ember"],
-             '<path d="M-2-56C6-58 11-54 12-49C7-45 0-47-4-50Z" fill="%s"/>' % C["mist"],
-             '<path d="M-26-49C-20-45-12-44-6-46C-9-39-18-38-23-42Z" fill="%s"/>' % C["mist"],
+             '<path d="M-27-54C-19-60-10-60-3-56C-8-49-19-46-26-50Z" fill="%s"/>' % C["ember"].upper(),
+             '<path d="M-2-56C6-58 11-54 12-49C7-45 0-47-4-50Z" fill="%s"/>' % C["mist"].upper(),
+             '<path d="M-26-49C-20-45-12-44-6-46C-9-39-18-38-23-42Z" fill="%s"/>' % C["mist"].upper(),
              # bill, eye, feet
              '<path d="M-25-57L-62-50L-25-50Z" fill="#0b1830"/><path d="M-26-52.5L-62-50L-25-48.5Z" fill="#c65a34"/>'
-             '<circle cx="-16" cy="-58" r="4" fill="#050b1c"/><circle cx="-17.4" cy="-59.4" r="1.3" fill="%s"/>' % C["mist"],
+             '<circle cx="-16" cy="-58" r="4" fill="#050b1c"/><circle cx="-17.4" cy="-59.4" r="1.3" fill="%s"/>' % C["mist"].upper(),
              '<path d="M-5-4L-7 2M1-3L0 3" stroke="#c65a34" stroke-width="2.6" stroke-linecap="round"/></g>')
 
 
-def paper_boat(card, x, y, s, cls="boat"):
+def paper_boat(card, x, y, s, day=False, cls="boat"):
     """Folded paper boat carrying a lit lantern."""
+    glow = .22 if day else .75
+    hull = ("#F7FBFF", "#E3F0FC", "#BDD9F4", "#8DB9E6") if day else ("#D6E8FB", "#8CC8FF", "#74B4EE", "#5C9FE0")
     card.style(".%s{animation:%s 9s ease-in-out infinite alternate}@keyframes %s{from{transform:translate(-9px,0) }to{transform:translate(12px,1.5px)}}" % (cls, cls, cls))
-    card.define('<radialGradient id="lamp"><stop offset="0" stop-color="%s" stop-opacity=".75"/><stop offset="1" stop-color="%s" stop-opacity="0"/></radialGradient>' % (C["ember"], C["ember"]))
+    card.define('<radialGradient id="lamp"><stop offset="0" stop-color="%s" stop-opacity="%s"/><stop offset="1" stop-color="%s" stop-opacity="0"/></radialGradient>' % (C["ember"], glow, C["ember"]))
     card.add('<g class="%s"><g transform="translate(%s %s) scale(%s)">' % (cls, n(x), n(y), s),
              '<circle cx="0" cy="-16" r="44" fill="url(#lamp)"/>'
-             '<path d="M-7 9h14M-12 14h24M-5 19h11M-9 25h17" stroke="%s" stroke-width="2" stroke-linecap="round" opacity=".6"/>' % C["ember"],
+             '<path d="M-7 9h14M-12 14h24M-5 19h11M-9 25h17" stroke="%s" stroke-width="2" stroke-linecap="round" opacity=".6"/>' % C["ember"].upper(),
              '<path d="M-7-10h14l-1.5-15h-11z" fill="#ffc79f"/><path d="M-3-10h6l-.8-12h-4.4z" fill="#fff0dc"/>'
-             '<path d="M-30-12L-13-6L0-14L13-6L30-12L19 5H-19Z" fill="%s"/>' % C["sky"],
-             '<path d="M-30-12L-13-6L-19 5Z" fill="%s"/><path d="M30-12L13-6L19 5Z" fill="#5c9fe0"/><path d="M0-14L13-6L19 5H0Z" fill="#74b4ee"/></g></g>' % C["mist"])
+             '<path d="M-30-12L-13-6L0-14L13-6L30-12L19 5H-19Z" fill="%s"/>' % hull[1],
+             '<path d="M-30-12L-13-6L-19 5Z" fill="%s"/><path d="M30-12L13-6L19 5Z" fill="%s"/>'
+             '<path d="M0-14L13-6L19 5H0Z" fill="%s"/></g></g>' % (hull[0], hull[3], hull[2]))

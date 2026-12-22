@@ -76,7 +76,7 @@ def rings(d):
         return smooth(pts, True)
 
     c.style(".g{transform-origin:%dpx %dpx;opacity:0;animation:g 6s ease-out infinite}@keyframes g{0%%{opacity:0;transform:scale(.08)}18%%{opacity:.8}80%%,to{opacity:0;transform:scale(1)}}" % (cx, cy))
-    c.define('<radialGradient id="glow"><stop offset=".6" stop-color="#2a6fd6" stop-opacity=".38"/><stop offset="1" stop-color="#2a6fd6" stop-opacity="0"/></radialGradient>')
+    c.define('<radialGradient id="glow"><stop offset=".6" stop-color="#2b6fd6" stop-opacity=".38"/><stop offset="1" stop-color="#2b6fd6" stop-opacity="0"/></radialGradient>')
     c.add('<circle cx="%d" cy="%d" r="166" fill="url(#glow)"/>' % (cx, cy))
     c.add('<path d="%s" fill="#0d2a5e"/><path d="%s" fill="#24599f"/>' % (loop(R, .035), loop(R - 5, .012)))
     peak = max(range(len(months)), key=lambda i: months[i][1])
@@ -280,7 +280,7 @@ def streams(d):
             out += "C%s %s %s %s %s %s" % tuple(n(v) for v in (ps[i][0] + dx, ps[i][1] + m[i] * dx, ps[i + 1][0] - dx, ps[i + 1][1] - m[i + 1] * dx, *ps[i + 1]))
         return out
     c.add('<path d="M%s %sH%s" stroke="%s" stroke-width="1"/>' % (X, base, X + Wd, C["line"]))
-    c.add('<path d="%sV%sH%sZ" fill="url(#tide)"/><path d="%s" fill="none" stroke="#8cc8ff" stroke-width="2.4" stroke-linejoin="round"/>' % (mono(pts), base, X, mono(pts)))
+    c.add('<path d="%sV%sH%sZ" fill="url(#tide)"/><path d="%s" fill="none" stroke="#8dc8ff" stroke-width="2.4" stroke-linejoin="round"/>' % (mono(pts), base, X, mono(pts)))
     for i in (0, 6, 12, 18, 23):
         c.text(px(i), base + 21, "%dh" % i, 13, "t", C["mute"], "l" if i == 0 else "r" if i == 23 else "m")
     if tot:
@@ -294,13 +294,13 @@ def streams(d):
 def project(name, line, foot, colour):
     w, h = 412, 104
     c = Card(w, h, name, "%s. %s" % (line, foot), False)
-    c.add('<rect width="%d" height="%d" rx="12" fill="#0a1736"/>' % (w, h))
+    c.panel("#0a1736", "#0a1737", 12)
     c.add('<path d="%s" fill="%s"/><path d="%s" fill="%s" opacity=".5"/>' % (
         leaf(30, 14, math.pi / 2 + .1, 78, 21), colour, leaf(33, 22, math.pi / 2 - .32, 46, 12), colour))
     size = 20
     while c.width(name, size, "b") > w - 76:
         size -= .5
-    c.text(56, 38, name, size, "b", "#eaf4ff")
+    c.text(56, 38, name, size, "b", "#e9f4ff")
     c.text(56, 62, line, 14, "t", C["mist"])
     c.text(56, 85, foot, 13, "t", C["mute"])
     return c
