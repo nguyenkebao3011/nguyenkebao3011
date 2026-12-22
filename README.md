@@ -1,135 +1,60 @@
-<div align="center">
-  <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&size=32&duration=3000&pause=1000&color=F7F7F7&center=true&vCenter=true&width=600&lines=Hi+there%2C+I'm+Nguy%E1%BB%85n+K%E1%BA%BF+B%E1%BA%A3o;Full-Stack+Developer;Welcome+to+my+GitHub+Profile!" alt="Typing SVG" />
-</div>
+<p align="center">
+  <img src="assets/hero.svg" width="100%" alt="KayBi. Full-stack developer, KayBi Studio. A willow leans over a night river where the Milky Way meets the water.">
+</p>
 
-<div align="center">
-  <img src="https://komarev.com/ghpvc/?username=YOUR_USERNAME&style=flat-square&color=blue" alt="Profile views"/>
-</div>
+<p align="center">
+  <a href="https://kaybistudio.top"><img src="assets/link-studio.svg" height="42" alt="KayBi Studio"></a>
+  <a href="https://mylife.kaybistudio.top"><img src="assets/link-play-mylife.svg" height="42" alt="Play MyLife"></a>
+  <a href="https://nightcase.kaybistudio.top"><img src="assets/link-play-nightcase.svg" height="42" alt="Play NightCase"></a>
+  <a href="mailto:hello@kaybistudio.top"><img src="assets/link-mail.svg" height="42" alt="Say hello by email"></a>
+</p>
 
-<div align="center">
-  <a href="mailto:your.email@example.com">
-    <img src="https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Email"/>
-  </a>
-  <a href="https://linkedin.com/in/your-profile">
-    <img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/>
-  </a>
-  <a href="https://your-website.com">
-    <img src="https://img.shields.io/badge/Website-4285F4?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Website"/>
-  </a>
-</div>
+<p align="center">
+  <img src="assets/rings.svg" width="100%" alt="Growth rings: contributions since February 2025, one ring per month.">
+</p>
 
-<br>
+<p align="center">
+  <img src="assets/branches.svg" width="100%" alt="Three branches. Frontend: TypeScript, JavaScript, React, React Native, HTML, CSS. Backend: C#, ASP.NET, PHP, Laravel, Node.js, Python, Java. Data and tools: SQL Server, MySQL, Oracle, OLAP / MDX, C / C++, Git.">
+</p>
 
-<div align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=nguyenkebao3011&show_icons=true&theme=radical" alt="GitHub Stats" />
-</div>
+<p align="center">
+  <img src="assets/curtain.svg" width="100%" alt="The curtain: a contribution calendar drawn as willow strands, one strand per week and one leaf per day.">
+</p>
 
-<br>
+<p align="center">
+  <img src="assets/streams.svg" width="100%" alt="Languages by average share across public projects, and public commits by hour in Vietnam time.">
+</p>
 
-<div align="center">
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=nguyenkebao3011&layout=compact&theme=radical" alt="Top Languages" />
-</div>
+<p align="center">
+  <a href="https://mylife.kaybistudio.top"><img src="assets/project-mylife.svg" width="49%" alt="MyLife: be born at real-world odds, live a whole life."></a>
+  <a href="https://nightcase.kaybistudio.top"><img src="assets/project-nightcase.svg" width="49%" alt="NightCase: three liars, five clues, one night."></a>
+  <a href="https://github.com/nguyenkebao3011/QuanLyDiemRenLuyen"><img src="assets/project-QuanLyDiemRenLuyen.svg" width="49%" alt="QuanLyDiemRenLuyen: student conduct scores, from form to report."></a>
+  <a href="https://github.com/nguyenkebao3011/MobileApp_UngDungOneUni"><img src="assets/project-MobileApp_UngDungOneUni.svg" width="49%" alt="MobileApp_UngDungOneUni: a university app in React Native."></a>
+  <a href="https://github.com/nguyenkebao3011/Web_MyPham_Laravel-PHP"><img src="assets/project-Web_MyPham_Laravel-PHP.svg" width="49%" alt="Web_MyPham_Laravel-PHP: cosmetics shop with cart, checkout and admin."></a>
+  <a href="https://github.com/nguyenkebao3011/QuanLyDiemDanh_C-"><img src="assets/project-QuanLyDiemDanh_C-.svg" width="49%" alt="QuanLyDiemDanh_C-: class attendance on the desktop."></a>
+</p>
 
-<br>
+<p align="center">
+  <img src="assets/tags.svg" width="100%" alt="Hung for luck: six wooden wish tags with developer jokes.">
+</p>
 
-<h2 align="center">💻 Tech Stack</h2>
+<details>
+  <summary><b>Why a willow, why blue</b></summary>
+  <br>
 
-<div align="center" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px 0;">
-  <div style="background-color: #0d1117; border-radius: 10px; padding: 15px; margin: 5px; width: 200px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
-    <h3 style="color: #58a6ff; text-align: center;">Languages</h3>
-    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
-      <img src="https://img.shields.io/badge/C-00599C?style=for-the-badge&logo=c&logoColor=white" alt="C"/>
-      <img src="https://img.shields.io/badge/C%2B%2B-00599C?style=for-the-badge&logo=c%2B%2B&logoColor=white" alt="C++"/>
-      <img src="https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=c-sharp&logoColor=white" alt="C#"/>
-      <img src="https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=java&logoColor=white" alt="Java"/>
-      <img src="https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP"/>
-      <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5"/>
-      <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3"/>
-      <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript"/>
-    </div>
-  </div>
+My birth element is **Dương Liễu Mộc**, willow wood. The lunar year 2027 is Đinh Mùi, whose element is **Thiên Hà Thủy**, the water of the sky river (the Milky Way). In the five elements water feeds wood, so this page is a willow drinking from the night sky.
 
-  <div style="background-color: #0d1117; border-radius: 10px; padding: 15px; margin: 5px; width: 200px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
-    <h3 style="color: #58a6ff; text-align: center;">Mobile</h3>
-    <div style="display: flex; justify-content: center;">
-      <img src="https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React Native"/>
-    </div>
-  </div>
+| Colour | Element | Where it goes |
+| --- | --- | --- |
+| Navy and river blue | Water, feeds wood | The page itself |
+| Willow green | Wood | Whatever is growing |
+| Ember | Fire, which wood feeds | One small light per scene |
+| White and metal tones | Metal, cuts wood | Left out; the lightest ink is a blue mist |
 
-  <div style="background-color: #0d1117; border-radius: 10px; padding: 15px; margin: 5px; width: 200px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
-    <h3 style="color: #58a6ff; text-align: center;">Frameworks</h3>
-    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
-      <img src="https://img.shields.io/badge/ASP.NET-5C2D91?style=for-the-badge&logo=.net&logoColor=white" alt="ASP.NET"/>
-      <img src="https://img.shields.io/badge/Laravel-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel"/>
-    </div>
-  </div>
+The cards are redrawn every night from public GitHub data by [`scripts/build.py`](scripts/build.py), with no outside services.
 
-  <div style="background-color: #0d1117; border-radius: 10px; padding: 15px; margin: 5px; width: 200px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
-    <h3 style="color: #58a6ff; text-align: center;">Databases</h3>
-    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
-      <img src="https://img.shields.io/badge/MySQL-00000F?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL"/>
-      <img src="https://img.shields.io/badge/Oracle-F80000?style=for-the-badge&logo=oracle&logoColor=white" alt="Oracle"/>
-      <img src="https://img.shields.io/badge/Microsoft_SQL_Server-CC2927?style=for-the-badge&logo=microsoft-sql-server&logoColor=white" alt="SQL Server"/>
-    </div>
-  </div>
-</div>
+</details>
 
-<br>
-
-<h2 align="center">🌟 Featured Projects</h2>
-
-<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin: 20px 0;">
-  <div style="background-color: #0d1117; border-radius: 10px; padding: 20px; width: 300px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
-    <h3 style="color: #58a6ff;">Project 1</h3>
-    <p>Description of your first notable project. Include technologies used and key features.</p>
-    <div>
-      <a href="https://github.com/nguyenkebao3011/project1">
-        <img src="https://img.shields.io/badge/View_Project-181717?style=for-the-badge&logo=github&logoColor=white" alt="View Project"/>
-      </a>
-    </div>
-  </div>
-
-  <div style="background-color: #0d1117; border-radius: 10px; padding: 20px; width: 300px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
-    <h3 style="color: #58a6ff;">Project 2</h3>
-    <p>Description of your second notable project. Include technologies used and key features.</p>
-    <div>
-      <a href="https://github.com/nguyenkebao3011/project2">
-        <img src="https://img.shields.io/badge/View_Project-181717?style=for-the-badge&logo=github&logoColor=white" alt="View Project"/>
-      </a>
-    </div>
-  </div>
-
-  <div style="background-color: #0d1117; border-radius: 10px; padding: 20px; width: 300px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
-    <h3 style="color: #58a6ff;">Project 3</h3>
-    <p>Description of your third notable project. Include technologies used and key features.</p>
-    <div>
-      <a href="https://github.com/nguyenkebao3011/project3">
-        <img src="https://img.shields.io/badge/View_Project-181717?style=for-the-badge&logo=github&logoColor=white" alt="View Project"/>
-      </a>
-    </div>
-  </div>
-</div>
-
-<br>
-
-<div align="center">
-  <img src="https://github-profile-trophy.vercel.app/?username=nguyenkebao3011&theme=radical&no-frame=true&no-bg=false&margin-w=4" alt="GitHub Trophies"/>
-</div>
-
-<br>
-
-<div align="center">
-  <img src="https://github-readme-streak-stats.herokuapp.com/?user=nguyenkebao3011&theme=radical" alt="GitHub Streak"/>
-</div>
-
-<br>
-
-<div align="center">
-  <img src="https://raw.githubusercontent.com/YOUR_USERNAME/nguyenkebao3011/output/github-contribution-grid-snake.svg" alt="Snake animation"/>
-</div>
-
-<div align="center">
-  <h3>⭐️ From <a href="https://github.com/nguyenkebao3011">KayBi3011</a></h3>
-</div>
-
-
+<p align="center">
+  <img src="assets/shore.svg" width="100%" alt="Bends with the wind. Ships anyway. A kingfisher rests above calm water while a paper boat drifts under the moon.">
+</p>
