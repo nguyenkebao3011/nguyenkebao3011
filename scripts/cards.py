@@ -3,7 +3,7 @@ import datetime as dt
 import math
 import random
 
-from art import (C, LEVELS, Card, bez, brush, kingfisher, leaf, n, smooth, stars, sway)
+from art import (C, LEVELS, Card, bez, brush, gust, kingfisher, leaf, n, smooth)
 
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 W = 840
@@ -28,12 +28,15 @@ def season(d):
     return end if past > sum(days[k] for k in new) else today
 
 
-def button(label):
+def button(label, order=0):
     probe = Card(1, 1, "", "", False)
     w = round(probe.width(label, 15, "b") + 48)
     c = Card(w, 42, label, label, False)
     c.define('<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6fd6"/><stop offset="1" stop-color="#174a9c"/></linearGradient>')
     c.add('<path d="M20 1H%dV21A20 20 0 0 1 %d 41H1V21A20 20 0 0 1 20 1Z" fill="url(#g)"/>' % (w - 1, w - 20))
+    c.define('<clipPath id="k"><path d="M20 1H%dV21A20 20 0 0 1 %d 41H1V21A20 20 0 0 1 20 1Z"/></clipPath>' % (w - 1, w - 20))
+    c.style(".x{transform:translateX(-60px);animation:x 5s ease-in-out infinite}@keyframes x{0%%{transform:translateX(-60px)}24%%,to{transform:translateX(%dpx)}}" % (w + 60))
+    c.add('<g clip-path="url(#k)"><path class="x" style="animation-delay:%ss" d="M0 42L18 0H42L24 42Z" fill="#cfe6ff" opacity=".38"/></g>' % n(order * .28 - 5))
     c.text(w / 2, 26.5, label, 15, "b", "#eaf4ff", "m")
     return c
 
@@ -87,7 +90,8 @@ def rings(d):
         t = tones[0 if not v else 1 + min(2, int(2.99 * math.sqrt(v / hi)))]
         c.add('<path d="%s" fill="%s" stroke="#4d8fb0" stroke-width=".9"/>' % (loop(edges[i]), t))
     c.add('<path d="%s" fill="#4d8fb0"/>' % loop(core * .45))
-    c.add('<path class="g" d="%s" fill="none" stroke="#3f9bff" stroke-width="2.5"/>' % loop(edges[-1] - 1))
+    for k in range(3):
+        c.add('<path class="g" style="animation-delay:-%ds" d="%s" fill="none" stroke="#3f9bff" stroke-width="3"/>' % (k * 2, loop(edges[-1] - 1)))
     for a, ln in ((.5, .8), (2.75, .62), (4.35, .5)):  # drying cracks
         p = lambda q, o=0: (cx + R * q * math.cos(a + o), cy + R * q * math.sin(a + o))
         c.add('<path d="%s" fill="#24599f" opacity=".75"/>' % brush((p(.96), p(.96 - ln * .15, .03), p(.96 - ln * .3, -.03), p(.96 - ln * .5)), lambda t: 3.6 * (1 - t) + .3))
@@ -98,6 +102,8 @@ def rings(d):
     (yy, mm), v = months[peak]
     if total:
         c.add('<path d="M%s %sL330 52H344" fill="none" stroke="%s" stroke-width="1.5"/><circle cx="%s" cy="%s" r="4.5" fill="%s"/>' % (n(px), n(py), C["ember"], n(px), n(py), C["ember"]))
+        c.style(".p{transform-origin:%spx %spx;opacity:0;animation:p 2.4s ease-out infinite}@keyframes p{0%%{opacity:.9;transform:scale(1)}80%%,to{opacity:0;transform:scale(4)}}" % (n(px), n(py)))
+        c.add('<circle class="p" cx="%s" cy="%s" r="4.5" fill="none" stroke="%s" stroke-width="1.2"/>' % (n(px), n(py), C["ember"]))
         c.text(350, 57, "%s %d, widest ring: %d" % (MONTHS[mm - 1], yy, v), 13.5, "t", "#ffb48f")
 
     x0 = 372
@@ -125,7 +131,7 @@ def branches():
     row, h = 104, 92 + 104 * 3
     c = Card(W, h, "Three branches", ". ".join("%s: %s" % (a, ", ".join(e)) for a, _, _, _, e in SKILLS))
     c.heading(32, 48, "Three branches")
-    c.style(".l{animation:l 5s ease-in-out infinite alternate}@keyframes l{from{transform:rotate(-1.6deg)}to{transform:rotate(1.8deg)}}")
+    c.style(".l{animation:l 8s ease-in-out infinite}@keyframes l{0%,to{transform:rotate(-2deg)}18%{transform:rotate(2.5deg)}30%{transform:rotate(0)}46%{transform:rotate(6deg)}56%{transform:rotate(2deg)}66%{transform:rotate(5deg)}86%{transform:rotate(-4deg)}}")
     rng = random.Random(88)
     for i, (name, sub, light, dark, items) in enumerate(SKILLS):
         y = 70 + row * i + row / 2
@@ -150,8 +156,8 @@ def branches():
             ln, hh = wd, 34
             d = "M0 0C%s %s %s %s %s 0C%s %s %s %s 0 0Z" % (n(ln * .2), n(-hh * .74), n(ln * .74), n(-hh * .7), n(ln), n(ln * .76), n(hh * .66), n(ln * .24), n(hh * .7))
             c.add('<path d="M%s %sq4 %s 10 %s" stroke="%s" stroke-width="2.2" fill="none"/>' % (n(bx), n(by), n(up * 13), n(up * 23), dark))
-            c.add('<g transform="translate(%s %s) rotate(%s)"><g class="l" style="animation-delay:-%ss"><path d="%s" fill="%s"/>'
-                  '<path d="M3 0H%s" stroke="%s" stroke-width="1" opacity=".35"/>' % (n(bx + 9), n(by + up * 23), n(ang), n(rng.uniform(0, 9)), d, light, n(ln - 6), dark))
+            c.add('<g transform="translate(%s %s) rotate(%s)"><g class="l" style="animation-delay:%ss"><path d="%s" fill="%s"/>'
+                  '<path d="M3 0H%s" stroke="%s" stroke-width="1" opacity=".35"/>' % (n(bx + 9), n(by + up * 23), n(ang), n(gust(bx) - i * .5 - side[k] * .4), d, light, n(ln - 6), dark))
             c.text(ln / 2, 5, s, 14.5, "b", "#06122b", "m")
             c.add("</g></g>")
     return c
@@ -175,8 +181,8 @@ def curtain_card(d):
     c = Card(W, h, "The curtain", "%s between %s and %s. One strand is a week, one leaf is a day." % (plural(total, "contribution"), nice(first), nice(end)))
     c.heading(32, 48, "The curtain", "%s, %s %d to %s %d. One strand is a week, one leaf a day." % (
         plural(total, "contribution"), MONTHS[first.month - 1], first.year, MONTHS[end.month - 1], end.year))
-    sway(c)
-    c.style(".s{animation:v 6s ease-in-out infinite alternate}@keyframes v{from{transform:rotate(-1deg)}to{transform:rotate(1.4deg)}}")
+    c.style(".s{transform-box:fill-box;transform-origin:50% 0;animation:s 6s ease-in-out infinite}@keyframes s{0%,to{transform:rotate(-2.2deg)}50%{transform:rotate(3.4deg)}}"
+            ".b{transform-box:fill-box;transform-origin:50% 20%;animation:b 1.8s ease-in-out infinite alternate}@keyframes b{from{transform:scale(1)}to{transform:scale(1.4)}}")
     rng = random.Random(53)
     beam = ((-10, 112), (220, 84), (560, 118), (850, 88))
     x0, gap, dy = 40, 14.62, 17.6
@@ -184,8 +190,8 @@ def curtain_card(d):
         x = x0 + w * gap
         y0 = bez(beam, (x + 10) / 860)[1] + 4
         ln = 7 * dy
-        c.add('<g class="s" style="animation-delay:-%ss"><path d="M%s %sq%s %s 0 %s" fill="none" stroke="#24508f" stroke-width="1"/>' % (
-            n(w * .11), n(x), n(y0), n(rng.uniform(-2, 2)), n(ln / 2), n(ln + 2)))
+        c.add('<g class="s" style="animation-delay:%ss"><path d="M%s %sq%s %s 0 %s" fill="none" stroke="#24508f" stroke-width="1"/>' % (
+            n(-6 - w * .085), n(x), n(y0), n(rng.uniform(-2, 2)), n(ln / 2), n(ln + 2)))
         by = {}
         bloom = ""
         for i in range(7):
@@ -196,14 +202,13 @@ def curtain_card(d):
             yy = y0 + 5 + i * dy
             shape = leaf(x, yy, math.pi / 2 - side * .3, 16.5, 7.4)
             if k in stars5:
-                bloom += shape
+                bloom += '<path class="b" style="animation-delay:-%ss" d="%s" fill="%s"/>' % (n(w * .37 % 1.8), shape, C["ember"])
             else:
                 lv = level(grid[k])
                 by[lv] = by.get(lv, "") + shape
         for lv, p in sorted(by.items()):
             c.add('<path d="%s" fill="%s"/>' % (p, LEVELS[lv]))
-        if bloom:
-            c.add('<path d="%s" fill="%s"/>' % (bloom, C["ember"]))
+        c.add(bloom)
         c.add("</g>")
     c.add('<path d="%s" fill="#1a3f7d"/>' % brush(beam, lambda t: 10 - 5 * t, 14))
     c.add('<path d="%s" fill="#4a97e8" opacity=".6"/>' % brush(tuple((x, y - 3) for x, y in beam), lambda t: 2.2, 14))
@@ -242,7 +247,7 @@ def streams(d):
     cols = [C["willow"], "#3f9bff", "#2fb0a5", "#8cc8ff", "#4fae72", "#4b6aa3"]
     H, yo = 116, 142
     c.define('<linearGradient id="out"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="m"><rect x="170" y="80" width="240" height="240" fill="url(#out)"/></mask>')
-    c.style(".q{stroke-dasharray:22 74;animation:q 5s linear infinite}@keyframes q{to{stroke-dashoffset:-192}}")
+    c.style(".q{stroke-dasharray:26 70;animation:q 3.4s linear infinite}@keyframes q{to{stroke-dashoffset:-192}}")
     flows, lines = "", ""
     slots = [max(24, H * v) for _, v in top]
     pad, y = (222 - sum(slots)) / len(top), 90
@@ -258,7 +263,7 @@ def streams(d):
             x1, n(a0), x1 + 80, n(a0), x2 - 70, n(a1), x2, n(a1), n(b1), x2, x2 - 70, n(b1), x1 + 80, n(b0), x1, n(b0), cols[i])
         for j, f in enumerate((.28, .7) if t > 12 else (.5,)):
             m0, m1 = a0 + t * f, a1 + t * f
-            lines += '<path class="q" style="animation-delay:-%ss" d="M%d %sC%d %s %d %s %d %sH410" fill="none" stroke="#eaf4ff" stroke-width="1.3" stroke-linecap="round" opacity=".45"/>' % (
+            lines += '<path class="q" style="animation-delay:-%ss" d="M%d %sC%d %s %d %s %d %sH410" fill="none" stroke="#eaf4ff" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>' % (
                 n(i * .9 + j * 2.1), x1, n(m0), x1 + 80, n(m0), x2 - 70, n(m1), x2, n(m1))
         yo += t
     c.add('<g mask="url(#m)">%s%s</g>' % (flows, lines))
@@ -281,6 +286,11 @@ def streams(d):
         return out
     c.add('<path d="M%s %sH%s" stroke="%s" stroke-width="1"/>' % (X, base, X + Wd, C["line"]))
     c.add('<path d="%sV%sH%sZ" fill="url(#tide)"/><path d="%s" fill="none" stroke="#8dc8ff" stroke-width="2.4" stroke-linejoin="round"/>' % (mono(pts), base, X, mono(pts)))
+    c.style("@media (prefers-reduced-motion:reduce){.m{display:none}}")
+    c.add('<g class="m" opacity="0"><animateMotion dur="16s" repeatCount="indefinite" path="%s"/>'
+          '<animate attributeName="opacity" dur="16s" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;.05;.94;1"/>'
+          '<g transform="translate(0 -1) scale(.52)"><path d="M-6-9h12l-1.500-13h-9z" fill="#FFC79F"/><path d="M-30-12L-13-6L0-14L13-6L30-12L19 5H-19Z" fill="#8CC8FF"/>'
+          '<path d="M-30-12L-13-6L-19 5Z" fill="#D6E8FB"/><path d="M30-12L13-6L19 5Z" fill="#2F6FB8"/><path d="M0-14L13-6L19 5H0Z" fill="#5C9FE0"/></g></g>' % mono(pts))
     for i in (0, 6, 12, 18, 23):
         c.text(px(i), base + 21, "%dh" % i, 13, "t", C["mute"], "l" if i == 0 else "r" if i == 23 else "m")
     if tot:
@@ -295,8 +305,10 @@ def project(name, line, foot, colour):
     w, h = 412, 104
     c = Card(w, h, name, "%s. %s" % (line, foot), False)
     c.panel("#0a1736", "#0a1737", 12)
-    c.add('<path d="%s" fill="%s"/><path d="%s" fill="%s" opacity=".5"/>' % (
-        leaf(30, 14, math.pi / 2 + .1, 78, 21), colour, leaf(33, 22, math.pi / 2 - .32, 46, 12), colour))
+    c.style(".n{transform-origin:31px 16px;animation:n 3.6s ease-in-out infinite alternate}@keyframes n{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}")
+    lag = sum(map(ord, name)) % 36 / 10  # neighbours do not move in step
+    c.add('<path class="n" style="animation-delay:-%ss" d="%s" fill="%s"/><path class="n" style="animation-delay:-%ss" d="%s" fill="%s" opacity=".5"/>' % (
+        n(lag), leaf(30, 14, math.pi / 2 + .1, 78, 21), colour, n(lag + .7), leaf(33, 22, math.pi / 2 - .32, 46, 12), colour))
     size = 20
     while c.width(name, size, "b") > w - 76:
         size -= .5
@@ -314,14 +326,13 @@ def tags():
     h = 238
     c = Card(W, h, "Hung for luck", "Wooden wish tags: %s." % ", ".join(" ".join(t[0]).lower() for t in TAGS))
     c.heading(32, 48, "Hung for luck")
-    c.style(".t{animation:t 4.6s ease-in-out infinite alternate}@keyframes t{from{transform:rotate(-2.6deg)}to{transform:rotate(2.6deg)}}")
+    c.style(".t{animation:t 5s ease-in-out infinite}@keyframes t{0%,to{transform:rotate(-6deg)}28%{transform:rotate(7deg)}50%{transform:rotate(-4deg)}72%{transform:rotate(4deg)}}")
     rope = ((-10, 82), (240, 116), (600, 62), (850, 96))
-    rng = random.Random(6)
     for i, (words, bg, fg) in enumerate(TAGS):
         x = 88 + i * 132.8
         y = bez(rope, (x + 10) / 860)[1]
         ln = (26, 36, 24, 34, 26, 36)[i]
-        c.add('<g transform="translate(%s %s)"><g class="t" style="animation-delay:-%ss;animation-duration:%ss">' % (n(x), n(y), n(i * 1.3), n(rng.uniform(4, 5.6))),
+        c.add('<g transform="translate(%s %s)"><g class="t" style="animation-delay:-%ss">' % (n(x), n(y), n(5 + i * .45)),
               '<path d="M0 0V%d" stroke="%s" stroke-width="2"/>' % (ln + 8, C["ember"]),
               '<path d="M-38 %dL-26 %dH26L38 %dV%dQ38 %d 32 %dH-32Q-38 %d -38 %dZ" fill="%s"/>' % (ln + 14, ln, ln + 14, ln + 72, ln + 78, ln + 78, ln + 78, ln + 72, bg),
               '<path d="M-31 %dq31 5 62 0M-31 %dq31-4 62 0" fill="none" stroke="%s" stroke-width="1" opacity=".22"/>' % (ln + 22, ln + 70, fg),

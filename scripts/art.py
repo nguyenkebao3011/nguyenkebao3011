@@ -174,14 +174,21 @@ def strand(rng, x, y, ln, lean=0, size=12, gap=8.5):
 
 
 def sway(card):
-    card.style(".s{transform-box:fill-box;transform-origin:50% 0;animation:s 6s ease-in-out infinite alternate}"
-               "@keyframes s{from{transform:rotate(-1.7deg)}to{transform:rotate(2.1deg)}}")
+    """Gusts blow right to left; each strand's delay follows its x, so the gust travels."""
+    card.style(".s{transform-box:fill-box;transform-origin:50% 0;animation:s 8s ease-in-out infinite}"
+               "@keyframes s{0%,to{transform:rotate(-2deg)}16%{transform:rotate(2deg)}28%{transform:rotate(0)}"
+               "46%{transform:rotate(7deg)}58%{transform:rotate(4deg)}68%{transform:rotate(6deg)}88%{transform:rotate(-3.5deg)}}")
+
+
+def gust(x, w=840, spread=2.6):
+    """Negative delay for something at x: the right side is ahead of the left."""
+    return -(8 + x / w * spread)
 
 
 def curtain(card, rng, branch, count, lens, tones, size=12, lean=7, t0=.05, t1=1.0, bunch=3):
     """Strands hung along a branch (a cubic); neighbours sway together."""
     for start in range(0, count, bunch):
-        stems, tone = "", {}
+        stems, tone, at = "", {}, bez(branch, t0 + (t1 - t0) * (start + .5) / count)[0]
         for i in range(start, min(count, start + bunch)):
             t = t0 + (t1 - t0) * (i + rng.uniform(.1, .9)) / count
             x, y = bez(branch, t)
@@ -190,8 +197,8 @@ def curtain(card, rng, branch, count, lens, tones, size=12, lean=7, t0=.05, t1=1
             c = rng.choice(tones)
             tone[c] = tone.get(c, "") + d
             stems += '<path d="%s" fill="none" stroke="%s" stroke-width=".9" opacity=".75"/>' % (stem, c)
-        card.add('<g class="s" style="animation-delay:-%ss;animation-duration:%ss">%s%s</g>' % (
-            n(rng.uniform(0, 9)), n(rng.uniform(5, 8.5)), stems,
+        card.add('<g class="s" style="animation-delay:%ss">%s%s</g>' % (
+            n(gust(at) + rng.uniform(-.35, .35)), stems,
             "".join('<path d="%s" fill="%s"/>' % (d, c) for c, d in tone.items())))
 
 
@@ -199,7 +206,7 @@ def curtain(card, rng, branch, count, lens, tones, size=12, lean=7, t0=.05, t1=1
 def stars(card, rng, pos, count, colour, r=(.5, 1.5), twinkle=True):
     """Stars as zero-length round-capped strokes, grouped by size."""
     if twinkle:
-        card.style(".w{animation:w 4s ease-in-out infinite alternate}@keyframes w{from{opacity:.25}to{opacity:1}}")
+        card.style(".w{animation:w 2.2s ease-in-out infinite alternate}@keyframes w{from{opacity:.12}to{opacity:1}}")
     groups = {}
     for _ in range(count):
         x, y = pos()
@@ -214,7 +221,7 @@ def stars(card, rng, pos, count, colour, r=(.5, 1.5), twinkle=True):
 
 def ripples(card, rng, cx, y0, y1, spread, count, colour, wmax=2.2, op=.8, keep=None):
     """Light broken up on water: dashes that widen toward the viewer."""
-    card.style(".r{animation:r 5s ease-in-out infinite alternate}@keyframes r{from{transform:translateX(-5px);opacity:.45}to{transform:translateX(6px);opacity:1}}")
+    card.style(".r{animation:r 3.6s ease-in-out infinite alternate}@keyframes r{from{transform:translateX(-11px);opacity:.35}to{transform:translateX(12px);opacity:1}}")
     g = [[], [], [], []]
     for i in range(count):
         t = rng.random() ** 1.25
@@ -234,9 +241,12 @@ def ripples(card, rng, cx, y0, y1, spread, count, colour, wmax=2.2, op=.8, keep=
 def kingfisher(card, x, y, s, flip=False):
     """Perched kingfisher facing left; (x, y) is where its feet hold the branch."""
     f = -s if flip else s
-    card.add('<g transform="translate(%s %s) scale(%s %s)">' % (n(x), n(y), round(f, 3), round(s, 3)),
+    card.style(".kb{animation:kb 7s ease-in-out infinite}@keyframes kb{0%,54%,to{transform:rotate(0)}58%,68%{transform:rotate(-9deg)}73%,82%{transform:rotate(5deg)}88%{transform:rotate(0)}}"
+               ".kt{transform-origin:6px -12px;animation:kt 3.5s ease-in-out infinite}@keyframes kt{0%,70%,to{transform:rotate(0)}78%{transform:rotate(-16deg)}86%{transform:rotate(9deg)}}"
+               ".ke{transform-origin:-16px -58px;animation:ke 4.2s infinite}@keyframes ke{0%,93%,to{transform:scaleY(1)}96%{transform:scaleY(.08)}}")
+    card.add('<g transform="translate(%s %s) scale(%s %s)"><g class="kb">' % (n(x), n(y), round(f, 3), round(s, 3)),
              # tail, body, breast
-             '<path d="M10-16C17-9 20 0 21 13L13 14C10 4 5-5 1-10Z" fill="#17539e"/>'
+             '<path class="kt" d="M10-16C17-9 20 0 21 13L13 14C10 4 5-5 1-10Z" fill="#17539e"/>'
              '<path d="M-14-46C-24-38-23-14-6-3C6 3 17-6 17-20C17-36 6-50-6-52Z" fill="%s"/>' % C["ember"].upper(),
              '<path d="M-15-44C-22-33-20-17-10-7C-16-18-15-32-8-42Z" fill="#ffb182"/>'
              # wing and back
@@ -251,20 +261,69 @@ def kingfisher(card, x, y, s, flip=False):
              '<path d="M-26-49C-20-45-12-44-6-46C-9-39-18-38-23-42Z" fill="%s"/>' % C["mist"].upper(),
              # bill, eye, feet
              '<path d="M-25-57L-62-50L-25-50Z" fill="#0b1830"/><path d="M-26-52.5L-62-50L-25-48.5Z" fill="#c65a34"/>'
-             '<circle cx="-16" cy="-58" r="4" fill="#050b1c"/><circle cx="-17.4" cy="-59.4" r="1.3" fill="%s"/>' % C["mist"].upper(),
-             '<path d="M-5-4L-7 2M1-3L0 3" stroke="#c65a34" stroke-width="2.6" stroke-linecap="round"/></g>')
+             '<g class="ke"><circle cx="-16" cy="-58" r="4" fill="#050b1c"/><circle cx="-17.4" cy="-59.4" r="1.3" fill="%s"/></g>' % C["mist"].upper(),
+             '<path d="M-5-4L-7 2M1-3L0 3" stroke="#c65a34" stroke-width="2.6" stroke-linecap="round"/></g></g>')
 
 
-def paper_boat(card, x, y, s, day=False, cls="boat"):
+def paper_boat(card, x, y, s, day=False, sail=(-40, 16)):
     """Folded paper boat carrying a lit lantern."""
     glow = .22 if day else .75
     hull = ("#F7FBFF", "#E3F0FC", "#BDD9F4", "#8DB9E6") if day else ("#D6E8FB", "#8CC8FF", "#74B4EE", "#5C9FE0")
-    card.style(".%s{animation:%s 9s ease-in-out infinite alternate}@keyframes %s{from{transform:translate(-9px,0) }to{transform:translate(12px,1.5px)}}" % (cls, cls, cls))
+    card.style(".bs{animation:bs 13s ease-in-out infinite alternate}@keyframes bs{from{transform:translate(%dpx,0)}to{transform:translate(%dpx,2px)}}" % (sail[1], sail[0]),
+               ".br{animation:br 2.4s ease-in-out infinite alternate}@keyframes br{from{transform:rotate(-5deg)}to{transform:translateY(-1.5px) rotate(5deg)}}"
+               ".bl{animation:bl 1.3s ease-in-out infinite alternate}@keyframes bl{from{opacity:.55}60%{opacity:.95}to{opacity:.8}}")
     card.define('<radialGradient id="lamp"><stop offset="0" stop-color="%s" stop-opacity="%s"/><stop offset="1" stop-color="%s" stop-opacity="0"/></radialGradient>' % (C["ember"], glow, C["ember"]))
-    card.add('<g class="%s"><g transform="translate(%s %s) scale(%s)">' % (cls, n(x), n(y), s),
-             '<circle cx="0" cy="-16" r="44" fill="url(#lamp)"/>'
-             '<path d="M-7 9h14M-12 14h24M-5 19h11M-9 25h17" stroke="%s" stroke-width="2" stroke-linecap="round" opacity=".6"/>' % C["ember"].upper(),
+    card.add('<g class="bs"><g transform="translate(%s %s) scale(%s)">' % (n(x), n(y), s),
+             '<circle class="bl" cx="0" cy="-16" r="44" fill="url(#lamp)"/>'
+             '<path d="M-7 9h14M-12 14h24M-5 19h11M-9 25h17" stroke="%s" stroke-width="2" stroke-linecap="round" opacity=".6"/><g class="br">' % C["ember"].upper(),
              '<path d="M-7-10h14l-1.5-15h-11z" fill="#ffc79f"/><path d="M-3-10h6l-.8-12h-4.4z" fill="#fff0dc"/>'
              '<path d="M-30-12L-13-6L0-14L13-6L30-12L19 5H-19Z" fill="%s"/>' % hull[1],
              '<path d="M-30-12L-13-6L-19 5Z" fill="%s"/><path d="M30-12L13-6L19 5Z" fill="%s"/>'
-             '<path d="M0-14L13-6L19 5H0Z" fill="%s"/></g></g>' % (hull[0], hull[3], hull[2]))
+             '<path d="M0-14L13-6L19 5H0Z" fill="%s"/></g></g></g>' % (hull[0], hull[3], hull[2]))
+
+
+# --- things carried by the wind ---------------------------------------------
+def falling_leaves(card, rng, count, x, y, dx, dy, tones):
+    """Leaves let go of the willow, tumble downwind and settle on the water."""
+    card.style(".d{opacity:0;animation:d linear infinite}@keyframes d{0%{opacity:0;transform:translate(0,0)}5%{opacity:1}"
+               "45%{transform:translate(calc(var(--x)*.38),calc(var(--y)*.5))}90%{opacity:1}to{opacity:0;transform:translate(var(--x),var(--y))}}"
+               ".e{animation:e 1.7s ease-in-out infinite alternate}@keyframes e{from{transform:translate(-9px,3px) rotate(-55deg)}to{transform:translate(9px,-3px) rotate(75deg)}}")
+    for i in range(count):
+        t = rng.uniform(9, 14)
+        card.add('<g transform="translate(%s %s)"><g class="d" style="--x:%spx;--y:%spx;animation-duration:%ss;animation-delay:-%ss">'
+                 '<path class="e" style="animation-delay:-%ss" d="%s" fill="%s"/></g></g>' % (
+                     n(rng.uniform(*x)), n(rng.uniform(*y)), n(rng.uniform(*dx)), n(rng.uniform(*dy)), n(t), n(t * (i + rng.random()) / count),
+                     n(rng.uniform(0, 3)), leaf(-6, 0, 0, 13, 4.2), rng.choice(tones)))
+
+
+def water_rings(card, spots, colour):
+    """A drop, or a fish, now and then."""
+    card.style(".o{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:o 5.5s ease-out infinite}"
+               "@keyframes o{0%{opacity:0;transform:scale(.05)}6%{opacity:.9}46%,to{opacity:0;transform:scale(1)}}")
+    for i, (x, y, r) in enumerate(spots):
+        for k in (0, .55):
+            card.add('<ellipse class="o" style="animation-delay:%ss" cx="%s" cy="%s" rx="%s" ry="%s" fill="none" stroke="%s" stroke-width="1.5"/>' % (
+                n(k - i * 1.9 - 6), x, y, r, n(r * .27), colour))
+
+
+def shooting_stars(card, spots):
+    card.define('<linearGradient id="trail"><stop offset="0" stop-color="#EAF4FF"/><stop offset="1" stop-color="#EAF4FF" stop-opacity="0"/></linearGradient>')
+    card.style(".z{opacity:0;animation:z 9s linear infinite}@keyframes z{0%{opacity:0;transform:translate(0,0)}1.5%{opacity:1}7%{opacity:1}11%,to{opacity:0;transform:translate(-230px,104px)}}")
+    for x, y, every, delay in spots:
+        card.add('<g class="z" style="animation-duration:%ss;animation-delay:-%ss"><path d="M%d %dl74-33l-73 35.500Z" fill="url(#trail)"/></g>' % (every, delay, x, y))
+
+
+def swallows(card, w, y):
+    """Swallows and willows belong together in every spring poem."""
+    card.style(".y{transform:translate(-90px,0);animation:y 17s linear infinite}@keyframes y{from{transform:translate(-40px,0)}22%%{transform:translate(200px,-14px)}48%%{transform:translate(480px,16px)}74%%{transform:translate(740px,-12px)}to{transform:translate(%dpx,6px)}}" % (w + 60),
+               ".v{animation:v .42s ease-in-out infinite alternate}@keyframes v{from{transform:scaleY(1.15)}to{transform:scaleY(-.35)}}")
+    for i, (dx, dy, k) in enumerate(((0, 0, 1), (-34, 13, .8), (-58, -7, .66))):
+        card.add('<g class="y" style="animation-delay:-%ss"><g transform="translate(%d %d) scale(%s)">' % (n(6 + i * .15), dx, y + dy, k),
+                 '<path class="v" style="animation-delay:-%ss" d="M0 1C-4-6-11-9-20-8C-12-6-7-2-3 3ZM0 1C4-6 11-9 20-8C12-6 7-2 3 3Z" fill="#1D3F74"/>' % n(i * .17),
+                 '<path d="M9-1C5-3-3-2-7 1L-17-1L-11 2L-17 6L-6 4C0 6 6 4 9-1Z" fill="#1D3F74"/><path d="M8 0C5 3 0 4-4 3C0 2 4 1 8 0Z" fill="#F7FBFF"/></g></g>')
+
+
+def clouds(card, spots):
+    card.style(".c{animation:c 38s ease-in-out infinite alternate}@keyframes c{from{transform:translateX(-46px)}to{transform:translateX(70px)}}")
+    for i, (x, y, k) in enumerate(spots):
+        card.add('<g class="c" style="animation-delay:-%ss"><path transform="translate(%s %s) scale(%s)" d="M-60 12C-66 0-48-8-38-4C-34-20-8-24 0-10C10-20 32-14 32 0C48-6 66 2 60 12Z" fill="#F7FBFF" opacity=".75"/></g>' % (i * 13, x, y, k))

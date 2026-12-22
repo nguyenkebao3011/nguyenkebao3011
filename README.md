@@ -42,7 +42,7 @@
   <summary><b>Why a willow, why blue</b></summary>
   <br>
 
-My birth element is **Dương Liễu Mộc**, willow wood. The lunar year 2027 is Đinh Mùi, whose element is **Thiên Hà Thủy**, the water of the sky river (the Milky Way). In the five elements water feeds wood, so this page is a willow drinking from the river. It is night on GitHub's dark theme and daytime on the light one.
+By the East Asian calendar I was born under willow wood, and 2027 is a water year named after the river of stars, the Milky Way. Water feeds wood, so this page is a willow drinking from that river. It is night on GitHub's dark theme and daytime on the light one.
 
 | Colour | Element | Where it goes |
 | --- | --- | --- |

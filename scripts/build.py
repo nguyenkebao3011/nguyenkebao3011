@@ -43,7 +43,7 @@ def main():
                             else "%d of %d commits" % (r["mine"], r["commits"]))
         both["project-" + name] = cards.project(name, line, foot, colour)
 
-    files = {"link-%s.svg" % k: cards.button(label).svg() for k, label in SITES}
+    files = {"link-%s.svg" % k: cards.button(label, i).svg() for i, (k, label) in enumerate(SITES)}
     for mode, day in (("night", False), ("day", True)):  # GitHub's dark and light themes
         files[mode + "/hero.svg"] = scenes.hero(USER, ROLE, day).svg(day)
         files[mode + "/shore.svg"] = scenes.shore("Bends with the wind. Ships anyway.", "See you downstream.", day).svg(day)

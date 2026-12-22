@@ -2,8 +2,8 @@
 import math
 import random
 
-from art import (C, Card, bez, brush, curtain, kingfisher, leaf, n, paper_boat,
-                 ripples, smooth, stars, strand, sway)
+from art import (C, Card, bez, brush, clouds, curtain, falling_leaves, kingfisher, leaf, n,
+                 paper_boat, ripples, shooting_stars, smooth, stars, swallows, sway, water_rings)
 
 
 def sky(card, w, h, horizon):
@@ -39,6 +39,11 @@ def milky_way(card, rng, p, horizon, count, day):
                     return x, y
         return f
     stars(card, rng, in_band(30), count, C["mist"], (.5, 1.7))
+    card.style(".j{stroke-linecap:round;fill:none;animation:j linear infinite}@keyframes j{to{stroke-dashoffset:-420}}")
+    for off, wd, gap, sec, op in ((-30, 1.6, 70, 26, .8), (-17, 2.3, 105, 20, 1), (-5, 1.5, 60, 23, .85), (8, 2.6, 140, 18, 1), (21, 1.7, 84, 25, .8)):
+        card.add('<path class="j" d="M%s" stroke="#e4f2ff" stroke-width="%s" stroke-dasharray="0 %d" opacity="%s" style="animation-duration:%ss"/>' % (
+            "%s %sC" % (n(p[0][0] + off), n(p[0][1])) + " ".join("%s %s" % (n(a + off * (1 - .2 * k)), n(b)) for k, (a, b) in enumerate(p[1:], 1)),
+            wd, gap, op, sec))
     stars(card, rng, in_band(15), count // 2, "#bfe0ff", (.4, 1.1), False)
 
 
@@ -72,12 +77,12 @@ def wordmark(card, x, y, h):
         x += (adv + 17) * k
     card.add('<path d="%s" fill="url(#ink)"/>' % d)
     # new leaves breaking from the cut ends
-    sprout = ""
+    card.style(".u{animation:u 2.8s ease-in-out infinite alternate}@keyframes u{from{transform:rotate(-9deg)}to{transform:rotate(13deg)}}")
     for key, t, angs in (((0, 1), 0, (-.95, -.15)), ((2, 1), 0, (-1.15, -.35, .35)), ((1, 0), 1, (2.7,)), ((3, 2), .62, (.35, -.35))):
         px, py = bez(ends[key], t)
         for i, a in enumerate(angs):
-            sprout += leaf(px + 2 * k * math.cos(a), py + 2 * k * math.sin(a), a, k * (30 - 5 * i), k * 8.5)
-    card.add('<path d="%s" fill="%s"/>' % (sprout, C["willow"]))
+            card.add('<path class="u" style="transform-origin:%spx %spx;animation-delay:-%ss" d="%s" fill="%s"/>' % (
+                n(px), n(py), n(i * .5 + px * .01), leaf(px + 2 * k * math.cos(a), py + 2 * k * math.sin(a), a, k * (30 - 5 * i), k * 8.5), C["willow"]))
     return x
 
 
@@ -143,6 +148,11 @@ def hero(handle, role, day=False):
     band = ((250, -60), (330, 60), (420, 110), (452, 236))
     milky_way(c, rng, band, hz, 420, day)
     rng = random.Random(1130)  # same willow by day and by night
+    if day:
+        clouds(c, ((560, 44, .8), (140, 34, .55)))
+        swallows(c, w, 30)
+    else:
+        shooting_stars(c, ((452, 14, 9, 8.6), (250, 10, 14, 6)))
     hills(c, rng, w, hz - 2, 38, "#123a78", 74)
     hills(c, rng, w, hz, 20, "#0b2557", 46)
     c.add('<rect y="%d" width="%d" height="%d" fill="url(#water)"/>' % (hz, w, h - hz))
@@ -152,7 +162,8 @@ def hero(handle, role, day=False):
             462 - 70 * k, hz, 462 - 60 * k, 470 - 90 * k, 480 - 140 * k, 480 + 140 * k, 470 + 90 * k, 462 + 60 * k, 462 + 70 * k, hz))
     ripples(c, rng, lambda t: 455 + 22 * t, hz + 3, h - 4, lambda t: 34 + 90 * t, 120, C["sky"])
     ripples(c, rng, lambda t: 300, hz + 6, h - 6, lambda t: 420, 46, "#3f7fd6", 1.4, .5)
-    paper_boat(c, 456, 262, .82, day)
+    water_rings(c, ((250, 262, 34), (384, 298, 44), (120, 290, 38)), C["sky"])
+    paper_boat(c, 456, 262, .82, day, (-74, 10))
     limbs = tree(c, rng, (704, 284))
     bank = lambda x: 288 - 20 * math.exp(-((x - 730) / 80) ** 2) + max(0, 610 - x) * .32
     pts = [(x, bank(x)) for x in range(520, 881, 30)]
@@ -161,11 +172,12 @@ def hero(handle, role, day=False):
     grass(c, rng, 590, 840, lambda x: bank(x) + 12, 11, "#11456a", 46)
     kx, ky = bez(limbs[0], .86)
     kingfisher(c, kx, ky - 1, .56)
+    falling_leaves(c, rng, 11, (500, 690), (120, 190), (-330, -120), (90, 130), [C["willow"], C["young"], "#8fd468", "#6cc36f"])
     # fireflies
-    c.style(".f{animation:f 5s ease-in-out infinite alternate}@keyframes f{from{opacity:.1;transform:translate(0,0)}to{opacity:1;transform:translate(7px,-9px)}}")
-    for i in range(9):
-        x, y = rng.uniform(560, 820), rng.uniform(222, 282)
-        c.add('<circle class="f" style="animation-delay:-%ss" cx="%s" cy="%s" r="1.6" fill="%s"/>' % (n(i * 1.1), n(x), n(y), C["young"]))
+    c.style(".f{animation:f 4s ease-in-out infinite alternate}@keyframes f{0%{opacity:.1;transform:translate(0,0)}40%{opacity:1;transform:translate(14px,-12px)}to{opacity:.3;transform:translate(-9px,-26px)}}")
+    for i in range(13):
+        x, y = rng.uniform(540, 820), rng.uniform(222, 282)
+        c.add('<circle class="f" style="animation-delay:-%ss" cx="%s" cy="%s" r="1.9" fill="%s"/>' % (n(i * 1.1), n(x), n(y), C["young"]))
     c.define('<linearGradient id="fade"><stop offset="0" stop-color="#040818" stop-opacity=".62"/><stop offset="1" stop-color="#040818" stop-opacity="0"/></linearGradient>')
     c.add('<rect width="430" height="%d" fill="url(#fade)"/>' % h)
     wordmark(c, 42, 66, 88)
@@ -184,15 +196,22 @@ def shore(line, sub, day=False):
     if not day:
         stars(c, rng, lambda: (rng.uniform(0, w), rng.uniform(0, hz - 16)), 230, C["sky"], (.5, 1.4))
     c.define('<radialGradient id="halo"><stop offset="0" stop-color="#8dc8ff" stop-opacity=".55"/><stop offset="1" stop-color="#8dc8ff" stop-opacity="0"/></radialGradient>')
-    c.add('<circle cx="640" cy="104" r="150" fill="url(#halo)"/><circle cx="640" cy="104" r="46" fill="#dcecfd"/>')
+    c.style(".h{transform-origin:640px 104px;animation:h 5s ease-in-out infinite alternate}@keyframes h{from{opacity:.6;transform:scale(.9)}to{opacity:1;transform:scale(1.1)}}")
+    if not day:
+        shooting_stars(c, ((560, 20, 11, 9.8),))
+    c.add('<circle class="h" cx="640" cy="104" r="150" fill="url(#halo)"/><circle cx="640" cy="104" r="46" fill="#dcecfd"/>')
     if not day:
         c.add('<path d="M620 84a11 9 0 1 0 14 12a9 8 0 1 0-14-12zM652 112a13 11 0 1 0 13 14a10 9 0 1 0-13-14zM650 76a6 5 0 1 0 7 6a5 4 0 1 0-7-6z" fill="#b4d3f3" opacity=".75"/>')
+    if day:
+        clouds(c, ((470, 60, .7),))
+        swallows(c, w, 74)
     hills(c, rng, w, hz - 2, 34, "#123a78", 90)
     hills(c, rng, w, hz, 17, "#0b2557", 52)
     c.add('<rect y="%d" width="%d" height="%d" fill="url(#water)"/>' % (hz, w, h - hz))
     ripples(c, rng, lambda t: 640, hz + 3, h - 4, lambda t: 46 + 70 * t, 110, "#cfe6ff")
     ripples(c, rng, lambda t: 380, hz + 5, h - 5, lambda t: 420, 60, "#3f7fd6", 1.5, .5, lambda x, y: x > 500 or y < 184)
-    paper_boat(c, 560, 200, .95, day)
+    water_rings(c, ((400, 184, 30), (720, 226, 46), (250, 176, 26)), C["sky"])
+    paper_boat(c, 560, 200, .95, day, (-34, 150))
     limb = ((-20, 36), (70, 10), (180, 24), (304, 88))
     twig = ((90, 22), (170, -4), (270, 0), (372, 22))
     curtain(c, rng, ((-20, -8), (120, -14), (260, -14), (420, -10)), 24, lambda t: 128 - 84 * t, ["#174a6b", "#1d6a72"], 12)
@@ -204,6 +223,7 @@ def shore(line, sub, day=False):
     curtain(c, rng, twig, 7, lambda t: 52, [C["leaf"], C["willow"]], 12, t0=.4)
     kx, ky = bez(limb, .9)
     kingfisher(c, kx, ky + 1, .74, True)
+    falling_leaves(c, rng, 8, (60, 420), (30, 70), (-60, 190), (110, 150), [C["willow"], C["leaf"], "#6cc36f"])
     c.text(40, 220, line, 25, "h", "#e9f4ff")
     c.text(40, 244, sub, 13.5, "t", "#a9c6ea")
     c.add("</g>")
