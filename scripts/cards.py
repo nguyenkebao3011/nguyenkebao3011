@@ -14,6 +14,20 @@ def nice(d): return "%d %s %d" % (d.day, MONTHS[d.month - 1], d.year)
 def plural(v, one, many=None): return "%s %s" % (format(v, ","), one if v == 1 else many or one + "s")
 
 
+def season(d):
+    """Last day of the year worth showing: this one, unless it has barely
+    started and an earlier one grew more. The card always prints its dates."""
+    days = {day(k): v for k, v in d["days"].items() if v}
+    today = day(d["today"])
+    split = today - dt.timedelta(weeks=52)
+    new, old = [k for k in days if k > split], [k for k in days if k <= split]
+    if not old or len(new) >= 10:
+        return today
+    end = min(today, max(max(old), day(d["created"]) + dt.timedelta(weeks=52)))
+    past = sum(v for k, v in days.items() if end - dt.timedelta(weeks=52) <= k <= end)
+    return end if past > sum(days[k] for k in new) else today
+
+
 def button(label):
     probe = Card(1, 1, "", "", False)
     w = round(probe.width(label, 15, "b") + 48)
@@ -92,7 +106,7 @@ def rings(d):
     year = sum(v for k, v in days.items() if (today - k).days < 365)
     cells = [(total, "contributions", 1), (active, "active days", 0), (best, "days, longest streak", 0),
              (len(months), "rings so far", 0), (days[top_day], "most in one day", 0),
-             (year, "in the last 12 months", 0) if year else (len(d["repos"]), "public projects", 0)]
+             (year, "in the last 12 months", 0) if season(d) == today else (len(d["repos"]), "public projects", 0)]
     for i, (v, lab, on) in enumerate(cells):
         x, y = x0 + (i % 3) * 152, 192 + (i // 3) * 82
         c.text(x, y, format(v, ","), 38, "b", C["willow"] if on else C["mist"])
@@ -147,12 +161,7 @@ def curtain_card(d):
     """Contribution calendar as a willow curtain: a strand per week, a leaf per day."""
     h = 304
     days = {day(k): v for k, v in d["days"].items()}
-    today = day(d["today"])
-    end = today
-    recent = sum(v for k, v in days.items() if (today - k).days < 371)
-    if not recent and any(days.values()):  # nothing public lately: show the last season that grew
-        last = max(k for k, v in days.items() if v)
-        end = min(today, max(last, day(d["created"]) + dt.timedelta(weeks=52)))
+    end = season(d)
     sunday = end - dt.timedelta(days=(end.weekday() + 1) % 7)
     first = sunday - dt.timedelta(weeks=52)
     grid = {first + dt.timedelta(days=i): 0 for i in range((end - first).days + 1)}
